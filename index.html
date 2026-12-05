@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Helpdesk Arunika (ITHD) — Prototype Sistem Manajemen Insiden</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232563eb'/><text x='16' y='21' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>IT</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Navigasi Utama">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">IT</div>
+        <div class="brand-text">
+          <span class="brand-title">Arunika Helpdesk</span>
+          <span class="brand-subtitle">Project Key: ITHD</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          </span>
+          <span>Dashboard Overview</span>
+        </button>
+
+        <button class="nav-item" data-page="create-ticket" id="nav-create-ticket">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <span>Buat Tiket Baru</span>
+        </button>
+
+        <button class="nav-item" data-page="ticket-queue" id="nav-ticket-queue">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </span>
+          <span>Antrean &amp; Detail Tiket</span>
+          <span class="nav-badge" id="queue-count-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-page="tracking" id="nav-tracking">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <span>Pelacakan Status</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="prototype-note">
+          <strong>Mode Prototype Simulasi</strong>
+          <p>Data tiket tersimpan lokal di browser (<code>localStorage</code>) tanpa backend server.</p>
+        </div>
+        <div class="team-credit">
+          <span>Kelompok Penerbang Roket</span>
+          <small>Arunika Group • MPSI</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Buka Menu">☰</button>
+          <div>
+            <h1 class="page-heading" id="topbar-title">Dashboard Overview</h1>
+            <p class="page-subheading" id="topbar-subtitle">Ringkasan operasional pelaporan dan penanganan gangguan IT Arunika Group</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="role-switcher" title="Simulasi peran pengguna sesuai US-03">
+            <label for="role-select">Peran Simulasi:</label>
+            <select id="role-select" aria-label="Pilih Peran Simulasi">
+              <option value="Karyawan">Karyawan (Pelapor)</option>
+              <option value="Staf IT Support">Staf IT Support</option>
+              <option value="IT Manager" selected>IT Manager (Akses Penuh)</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-sm" id="reset-demo-btn" title="Kembalikan data simulasi awal">Reset Demo</button>
+        </div>
+      </header>
+
+      <!-- Role Context Strip -->
+      <div class="role-banner" id="role-banner" role="status">
+        <span class="role-pill" id="role-pill">IT Manager</span>
+        <span id="role-permission-text">Akses penuh: dapat membuat tiket, menetapkan skala prioritas (Highest–Low), menugaskan Staf IT Support, dan memperbarui status tiket.</span>
+      </div>
+
+      <!-- Toast Notification Container -->
+      <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+      <!-- Page Content Container -->
+      <main class="content-wrap">
+        <!-- PAGE 1: DASHBOARD OVERVIEW -->
+        <section class="page active" id="page-dashboard" aria-labelledby="topbar-title">
+          <div class="kpi-grid" id="kpi-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Distribusi Status Tiket</h2>
+                  <p class="muted">Alur penanganan To Do, In Progress, dan Done</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="quick-create-btn">+ Buat Tiket Baru</button>
+              </div>
+              <div class="status-bars" id="status-distribution"></div>
+
+              <div class="divider"></div>
+              <h3 class="section-mini-title">Distribusi Kategori Gangguan (K-02)</h3>
+              <div class="category-chips-grid" id="category-distribution"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Insiden Prioritas Kritis &amp; Tinggi</h2>
+                  <p class="muted">Tiket Highest &amp; High yang memerlukan perhatian segera</p>
+                </div>
+                <button class="btn btn-link btn-sm" id="view-all-queue-btn">Lihat Semua Antrean →</button>
+              </div>
+              <div class="critical-list" id="critical-tickets-list"></div>
+            </div>
+          </div>
+
+          <div class="card mt-lg">
+            <div class="card-header">
+              <div>
+                <h2>Log Aktivitas Terkini</h2>
+                <p class="muted">Pembaruan status, penugasan, dan pelaporan terbaru secara real-time</p>
+              </div>
+              <span class="badge badge-info">Auto-Timestamp Aktif</span>
+            </div>
+            <div class="activity-timeline" id="recent-activity-list"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: CREATE TICKET FORM -->
+        <section class="page" id="page-create-ticket" aria-label="Buat Tiket Baru">
+          <div class="two-col-form-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Formulir Pelaporan Gangguan IT Terpusat</h2>
+                  <p class="muted">Berdasarkan US-01 (ITHD-8) &amp; US-02 (ITHD-9) — Menggantikan pelaporan terpisah via WhatsApp/email</p>
+                </div>
+                <span class="badge badge-neutral">Auto ID: <strong id="next-ticket-preview">ITHD-106</strong></span>
+              </div>
+
+              <form id="create-ticket-form" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="reporter-name">Nama Karyawan (Pelapor) <span class="req">*</span></label>
+                    <input type="text" id="reporter-name" name="reporterName" placeholder="Contoh: Rina Wijaya" value="Rina Wijaya" required />
+                    <span class="field-error" id="err-reporter-name"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="reporter-division">Divisi / Unit Kerja <span class="req">*</span></label>
+                    <select id="reporter-division" name="division" required>
+                      <option value="">-- Pilih Divisi --</option>
+                      <option value="Keuangan & Akuntansi" selected>Keuangan &amp; Akuntansi</option>
+                      <option value="Human Resources (HRD)">Human Resources (HRD)</option>
+                      <option value="Operasional">Operasional</option>
+                      <option value="Pemasaran & Penjualan">Pemasaran &amp; Penjualan</option>
+                      <option value="Pengadaan & Logistik">Pengadaan &amp; Logistik</option>
+                    </select>
+                    <span class="field-error" id="err-reporter-division"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ticket-category">Kategori Gangguan IT <span class="req">*</span></label>
+                    <select id="ticket-category" name="category" required>
+                      <option value="">-- Wajib Pilih Kategori --</option>
+                      <option value="Perangkat Keras">Perangkat Keras</option>
+                      <option value="Jaringan">Jaringan</option>
+                      <option value="Akun Pengguna">Akun Pengguna</option>
+                      <option value="Aplikasi">Aplikasi</option>
+                    </select>
+                    <span class="field-error" id="err-ticket-category"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="ticket-subcategory">Sub-Kategori Masalah <span class="req">*</span></label>
+                    <select id="ticket-subcategory" name="subcategory" required disabled>
+                      <option value="">-- Pilih Kategori Terlebih Dahulu --</option>
+                    </select>
+                    <span class="field-error" id="err-ticket-subcategory"></span>
+                  </div>
+                </div>
+
+                <div class="routing-preview hidden" id="routing-preview">
+                  <strong>Rekomendasi Routing Tim IT (ITHD-37):</strong>
+                  <span id="routing-preview-text"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-title">Judul Masalah <span class="req">*</span></label>
+                  <input type="text" id="ticket-title" name="title" placeholder="Contoh: Koneksi Wi-Fi dan LAN lantai 3 terputus untuk seluruh divisi" required />
+                  <span class="field-error" id="err-ticket-title"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-description">Deskripsi Detail Gangguan <span class="req">*</span></label>
+                  <textarea id="ticket-description" name="description" rows="4" placeholder="Jelaskan kronologi gangguan, lokasi perangkat, pesan error yang muncul, serta dampak ke pekerjaan..." required></textarea>
+                  <span class="field-error" id="err-ticket-description"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-attachment">Lampiran Bukti Gambar / Screenshot (Opsional — Simulasi)</label>
+                  <div class="upload-box">
+                    <input type="file" id="ticket-attachment" accept="image/*" />
+                    <div class="upload-actions">
+                      <button type="button" class="btn btn-outline btn-sm" id="use-sample-image-btn">Gunakan Contoh Screenshot Simulasi</button>
+                      <button type="button" class="btn btn-link btn-sm hidden" id="clear-attachment-btn">Hapus Lampiran</button>
+                    </div>
+                    <div class="attachment-preview hidden" id="attachment-preview">
+                      <img id="attachment-preview-img" alt="Pratinjau lampiran bukti gangguan" />
+                      <span id="attachment-preview-name"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-footer">
+                  <button type="reset" class="btn btn-outline" id="reset-form-btn">Bersihkan Formulir</button>
+                  <button type="submit" class="btn btn-primary" id="submit-ticket-btn">Kirim Tiket Gangguan</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Side Guidance Card -->
+            <aside class="card guide-card">
+              <h3>Panduan Pelaporan &amp; Klasifikasi</h3>
+              <p class="muted">Setiap tiket yang dikirim otomatis mendapat nomor ID unik dan berstatus awal <strong>To Do</strong>.</p>
+              <ul class="guide-list">
+                <li><strong>Perangkat Keras:</strong> Laptop/PC mati, printer macet, monitor berkedip, periferal rusak.</li>
+                <li><strong>Jaringan:</strong> Wi-Fi/LAN terputus massal, VPN gagal terhubung, akses server lokal lambat.</li>
+                <li><strong>Akun Pengguna:</strong> Reset kata sandi, akun terkunci, kendala email kantor, aktivasi akses.</li>
+                <li><strong>Aplikasi:</strong> Error ERP/keuangan, portal absensi, crash aplikasi kerja harian.</li>
+              </ul>
+              <div class="sla-mini-box">
+                <h4>Skala Prioritas Penanganan (SLA)</h4>
+                <div class="sla-row"><span class="prio-badge prio-highest">Highest</span><span>Gangguan massal / operasional berhenti</span></div>
+                <div class="sla-row"><span class="prio-badge prio-high">High</span><span>Menghambat kerja divisi / pengguna kritis</span></div>
+                <div class="sla-row"><span class="prio-badge prio-medium">Medium</span><span>Gangguan individu masih ada alternatif</span></div>
+                <div class="sla-row"><span class="prio-badge prio-low">Low</span><span>Permintaan layanan rutin / minor</span></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PAGE 3: TICKET QUEUE & DETAIL (IT SUPPORT / IT MANAGER) -->
+        <section class="page" id="page-ticket-queue" aria-label="Antrean dan Detail Tiket">
+          <div class="card">
+            <div class="queue-toolbar">
+              <div class="toolbar-filters">
+                <input type="search" id="queue-search" placeholder="Cari ID tiket, judul, pelapor..." aria-label="Cari tiket di antrean" />
+                <select id="filter-category" aria-label="Filter kategori">
+                  <option value="ALL">Semua Kategori</option>
+                  <option value="Perangkat Keras">Perangkat Keras</option>
+                  <option value="Jaringan">Jaringan</option>
+                  <option value="Akun Pengguna">Akun Pengguna</option>
+                  <option value="Aplikasi">Aplikasi</option>
+                </select>
+                <select id="filter-priority" aria-label="Filter prioritas">
+                  <option value="ALL">Semua Prioritas</option>
+                  <option value="Highest">Highest</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="filter-status" aria-label="Filter status">
+                  <option value="ALL">Semua Status</option>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+              <div class="view-toggle" role="group" aria-label="Mode tampilan antrean">
+                <button class="btn btn-sm active" id="view-table-btn" data-view="table">Daftar Antrean</button>
+                <button class="btn btn-sm" id="view-board-btn" data-view="board">Papan Kerja (Board)</button>
+              </div>
+            </div>
+
+            <div class="queue-split-layout" id="queue-split-layout">
+              <!-- Left: Table or Board -->
+              <div class="queue-list-pane" id="queue-list-pane">
+                <div class="table-responsive" id="queue-table-wrap">
+                  <table class="ticket-table">
+                    <thead>
+                      <tr>
+                        <th>ID Tiket</th>
+                        <th>Masalah &amp; Pelapor</th>
+                        <th>Kategori</th>
+                        <th>Prioritas</th>
+                        <th>Assignee (Staf IT)</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="queue-table-body"></tbody>
+                  </table>
+                </div>
+
+                <div class="kanban-board hidden" id="queue-board-wrap">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Right: Ticket Detail & Action Inspector -->
+              <aside class="ticket-detail-pane" id="ticket-detail-pane" aria-label="Panel Detail Tiket">
+                <div class="empty-detail" id="empty-detail-state">
+                  <p>Pilih salah satu tiket pada antrean untuk melihat detail, menetapkan prioritas, menugaskan Staf IT Support, dan memperbarui status pengerjaan.</p>
+                </div>
+                <div id="ticket-detail-content" class="hidden"></div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: EMPLOYEE REAL-TIME TRACKING VIEW -->
+        <section class="page" id="page-tracking" aria-label="Pelacakan Status Karyawan">
+          <div class="card mb-lg">
+            <div class="tracking-header">
+              <div>
+                <h2>Pelacakan Status Tiket Karyawan (Real-Time)</h2>
+                <p class="muted">Berdasarkan US-07 (ITHD-14) — Pantau progres tiket, Staf IT penanggung jawab, dan riwayat waktu penyelesaian</p>
+              </div>
+              <div class="tracking-filters">
+                <input type="search" id="tracking-search" placeholder="Cari ID (mis. ITHD-101) atau nama pelapor..." aria-label="Cari tiket pelacakan" />
+                <select id="tracking-reporter-filter" aria-label="Filter nama pelapor">
+                  <option value="ALL">Semua Pelapor</option>
+                </select>
+                <select id="tracking-status-filter" aria-label="Filter status pelacakan">
+                  <option value="ALL">Semua Status</option>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="tracking-cards-grid" id="tracking-cards-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Out-of-scope / Future Feature Transparency Modal or Info Footer -->
+  <script src="app.js"></script>
+</body>
+</html>
