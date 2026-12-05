@@ -1008,10 +1008,87 @@ function initCreateTicketForm() {
   });
 }
 
+// Background Music (Autoplay + First-Interaction Fallback)
+function initBackgroundMusic() {
+  const audio = document.getElementById("bg-music");
+  const toggleBtn = document.getElementById("music-toggle-btn");
+  const iconEl = document.getElementById("music-icon");
+  const labelEl = document.getElementById("music-label");
+  if (!audio || !toggleBtn) return;
+
+  audio.volume = 0.45;
+  let userPaused = false;
+  let startedOnce = false;
+
+  function updateButtonUI(isPlaying, awaitingGesture = false) {
+    if (isPlaying) {
+      iconEl.textContent = "🔊";
+      labelEl.textContent = "Musik: Aktif";
+      toggleBtn.classList.add("playing");
+    } else if (awaitingGesture) {
+      iconEl.textContent = "▶";
+      labelEl.textContent = "Putar Musik";
+      toggleBtn.classList.remove("playing");
+    } else {
+      iconEl.textContent = "🔇";
+      labelEl.textContent = "Musik: Jeda";
+      toggleBtn.classList.remove("playing");
+    }
+  }
+
+  function removeUnlockListeners() {
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      document.removeEventListener(evt, unlockAudio);
+    });
+  }
+
+  async function tryPlay(fromUserGesture = false) {
+    if (userPaused && !fromUserGesture) return;
+    try {
+      await audio.play();
+      startedOnce = true;
+      updateButtonUI(true);
+      removeUnlockListeners();
+    } catch (err) {
+      // Browser autoplay policy blocked unmuted playback until first user gesture
+      updateButtonUI(false, !startedOnce);
+    }
+  }
+
+  function unlockAudio(e) {
+    if (e && e.target && toggleBtn.contains(e.target)) return;
+    if (!userPaused) {
+      tryPlay(true);
+    }
+  }
+
+  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    document.addEventListener(evt, unlockAudio, { passive: true });
+  });
+
+  audio.addEventListener("play", () => updateButtonUI(true));
+  audio.addEventListener("pause", () => updateButtonUI(false, false));
+
+  toggleBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      userPaused = false;
+      tryPlay(true);
+    } else {
+      userPaused = true;
+      audio.pause();
+      removeUnlockListeners();
+      updateButtonUI(false, false);
+    }
+  });
+
+  tryPlay(false);
+}
+
 // Init Events
 function initApp() {
   loadState();
   initCreateTicketForm();
+  initBackgroundMusic();
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => navigateTo(btn.dataset.page));

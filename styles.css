@@ -310,6 +310,12 @@ body {
   outline: none;
 }
 
+.music-btn.playing {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .role-banner {
   background: #eff6ff;
   border-bottom: 1px solid #dbeafe;

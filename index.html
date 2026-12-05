@@ -75,6 +75,10 @@
         </div>
 
         <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm music-btn" id="music-toggle-btn" title="Putar atau jeda musik latar">
+            <span id="music-icon" aria-hidden="true">🔊</span>
+            <span id="music-label">Musik: Memuat</span>
+          </button>
           <div class="role-switcher" title="Simulasi peran pengguna sesuai US-03">
             <label for="role-select">Peran Simulasi:</label>
             <select id="role-select" aria-label="Pilih Peran Simulasi">
@@ -86,6 +90,9 @@
           <button class="btn btn-outline btn-sm" id="reset-demo-btn" title="Kembalikan data simulasi awal">Reset Demo</button>
         </div>
       </header>
+
+      <!-- Background Audio (Autoplay + Loop) -->
+      <audio id="bg-music" src="assets/bg-music.mp3" autoplay loop preload="auto"></audio>
 
       <!-- Role Context Strip -->
       <div class="role-banner" id="role-banner" role="status">
