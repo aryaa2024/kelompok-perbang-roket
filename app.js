@@ -1014,37 +1014,44 @@ function initBackgroundMusic() {
   const toggleBtn = document.getElementById("music-toggle-btn");
   const iconEl = document.getElementById("music-icon");
   const labelEl = document.getElementById("music-label");
+  const unlockBanner = document.getElementById("audio-unlock-banner");
   if (!audio || !toggleBtn) return;
 
   audio.volume = 0.45;
   let userPaused = false;
   let startedOnce = false;
 
+  const UNLOCK_EVENTS = ["click", "pointerdown", "pointerup", "keydown", "touchend"];
+
   function updateButtonUI(isPlaying, awaitingGesture = false) {
     if (isPlaying) {
       iconEl.textContent = "🔊";
       labelEl.textContent = "Musik: Aktif";
       toggleBtn.classList.add("playing");
+      if (unlockBanner) unlockBanner.classList.add("hidden");
     } else if (awaitingGesture) {
       iconEl.textContent = "▶";
       labelEl.textContent = "Putar Musik";
       toggleBtn.classList.remove("playing");
+      if (unlockBanner) unlockBanner.classList.remove("hidden");
     } else {
       iconEl.textContent = "🔇";
       labelEl.textContent = "Musik: Jeda";
       toggleBtn.classList.remove("playing");
+      if (unlockBanner) unlockBanner.classList.add("hidden");
     }
   }
 
   function removeUnlockListeners() {
-    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
-      document.removeEventListener(evt, unlockAudio);
+    UNLOCK_EVENTS.forEach((evt) => {
+      window.removeEventListener(evt, unlockAudio, { capture: true });
     });
   }
 
   async function tryPlay(fromUserGesture = false) {
     if (userPaused && !fromUserGesture) return;
     try {
+      audio.muted = false;
       await audio.play();
       startedOnce = true;
       updateButtonUI(true);
@@ -1057,17 +1064,29 @@ function initBackgroundMusic() {
 
   function unlockAudio(e) {
     if (e && e.target && toggleBtn.contains(e.target)) return;
-    if (!userPaused) {
+    if (!userPaused && audio.paused) {
       tryPlay(true);
     }
   }
 
-  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
-    document.addEventListener(evt, unlockAudio, { passive: true });
+  UNLOCK_EVENTS.forEach((evt) => {
+    window.addEventListener(evt, unlockAudio, { capture: true, passive: true });
   });
 
-  audio.addEventListener("play", () => updateButtonUI(true));
-  audio.addEventListener("pause", () => updateButtonUI(false, false));
+  if (unlockBanner) {
+    unlockBanner.addEventListener("click", () => {
+      userPaused = false;
+      tryPlay(true);
+    });
+  }
+
+  audio.addEventListener("play", () => {
+    startedOnce = true;
+    updateButtonUI(true);
+  });
+  audio.addEventListener("pause", () => {
+    updateButtonUI(false, false);
+  });
 
   toggleBtn.addEventListener("click", () => {
     if (audio.paused) {
