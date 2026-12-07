@@ -3,6 +3,46 @@
 
 const STORAGE_KEY = "arunika_ithd_prototype_v1";
 
+// ============================================================================
+// VITAL 1: KONFIGURASI TEMA (LIGHT / DARK) & DAFTAR LAGU RILEKS
+// Anda bisa menambah file lagu .mp3/.wav/.ogg ke folder assets/ lalu
+// daftarkan di array MUSIC_PLAYLIST di bawah ini.
+// ============================================================================
+const THEME_STORAGE_KEY = "arunika_ithd_theme_v1";
+const MUSIC_STORAGE_KEY = "arunika_ithd_music_v1";
+
+const MUSIC_PLAYLIST = [
+  {
+    id: "default-bg",
+    title: "Lofi Work Ambience (Default)",
+    artist: "Arunika Helpdesk Audio",
+    type: "file",
+    src: "assets/bg-music.mp3"
+  },
+  {
+    id: "custom-music-1",
+    title: "The Jeblogs & Lealona - Sekian, Terima Kasih",
+    artist: "The Jeblogs & Lealona", 
+    type: "file",
+    src: "assets/The Jeblogs & Lealona - Sekian, Terima Kasih [Official Lyric Video].mp3"
+  },
+  {
+    id: "ambient-soft-rain",
+    title: "Hujan Rintik & Fokus (Rileks)",
+    artist: "Synth Bawaan • Tanpa File Eksternal",
+    type: "ambient",
+    preset: "soft-rain"
+  }
+  // Contoh menambah lagu MP3 sendiri dari folder assets/:
+  // ,{
+  //   id: "chill-jazz",
+  //   title: "Chill Coffee Jazz",
+  //   artist: "Koleksi Pribadi",
+  //   type: "file",
+  //   src: "assets/chill-jazz.mp3"
+  // }
+];
+
 const CATEGORY_MAP = {
   "Perangkat Keras": {
     routing: "Tim Hardware & Peripherals (Dina Kusuma)",
@@ -75,6 +115,10 @@ const PAGE_HEADERS = {
   "tracking": {
     title: "Pelacakan Status Karyawan",
     subtitle: "Pemantauan progres dan penanggung jawab tiket secara real-time bagi pelapor (US-07)"
+  },
+  "manual-book": {
+    title: "Manual Book Pelapor",
+    subtitle: "Panduan lengkap pengguna / karyawan untuk membuat laporan gangguan IT dan memantau status tiket"
   }
 };
 
@@ -491,7 +535,7 @@ function renderQueue() {
 
   const tbody = document.getElementById("queue-table-body");
   if (tickets.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Tidak ada tiket yang sesuai dengan filter pencarian.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Tidak ada tiket yang sesuai dengan filter pencarian.</td></tr>`;
   } else {
     tbody.innerHTML = tickets
       .map(
@@ -814,7 +858,7 @@ function renderTracking() {
           <span><strong>Pelapor:</strong> ${escapeHtml(t.reporter)} (${escapeHtml(t.division)})</span>
           <span><strong>Ditangani oleh:</strong> ${escapeHtml(t.assignee)}</span>
         </div>
-        <div class="muted" style="font-size:12px;background:#f8fafc;padding:8px 10px;border-radius:6px;border:1px solid #e2e8f0;">
+        <div class="tracking-latest-log">
           <strong>Pembaruan Terakhir:</strong> ${escapeHtml(latestLog)}
         </div>
       </article>
@@ -1008,25 +1052,219 @@ function initCreateTicketForm() {
   });
 }
 
-// Background Music (Autoplay + First-Interaction Fallback)
+// ============================================================================
+// VITAL 2: PENGATURAN MODE LIGHT / DARK (EYE COMFORT)
+// ============================================================================
+function initThemeManager() {
+  const toggleBtn = document.getElementById("theme-toggle-btn");
+  const iconEl = document.getElementById("theme-icon");
+  const labelEl = document.getElementById("theme-label");
+  if (!toggleBtn) return;
+
+  function applyTheme(theme, persist = true) {
+    const isDark = theme === "dark";
+    if (isDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      if (iconEl) iconEl.textContent = "☀️";
+      if (labelEl) labelEl.textContent = "Mode Terang";
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      if (iconEl) iconEl.textContent = "🌙";
+      if (labelEl) labelEl.textContent = "Mode Gelap";
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
+    }
+  }
+
+  const initialDark = document.documentElement.getAttribute("data-theme") === "dark";
+  applyTheme(initialDark ? "dark" : "light", false);
+
+  toggleBtn.addEventListener("click", () => {
+    const currentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const nextTheme = currentlyDark ? "light" : "dark";
+    applyTheme(nextTheme, true);
+    showToast(
+      nextTheme === "dark"
+        ? "Mode Gelap aktif untuk kenyamanan mata."
+        : "Mode Terang aktif."
+    );
+  });
+}
+
+// ============================================================================
+// VITAL 3: MULTI-TRACK RELAXING MUSIC PLAYER (FILE + BUILT-IN AMBIENT + UPLOAD)
+// ============================================================================
 function initBackgroundMusic() {
   const audio = document.getElementById("bg-music");
   const toggleBtn = document.getElementById("music-toggle-btn");
+  const prevBtn = document.getElementById("music-prev-btn");
+  const nextBtn = document.getElementById("music-next-btn");
+  const drawerBtn = document.getElementById("music-drawer-btn");
+  const popover = document.getElementById("music-popover");
+  const popoverCloseBtn = document.getElementById("music-popover-close");
+  const trackListEl = document.getElementById("music-track-list");
+  const nowPlayingEl = document.getElementById("music-now-playing");
+  const nowArtistEl = document.getElementById("music-now-artist");
+  const volumeSlider = document.getElementById("music-volume");
+  const volumeValEl = document.getElementById("music-volume-val");
+  const loopSingleCheckbox = document.getElementById("music-loop-single");
+  const uploadInput = document.getElementById("music-upload-input");
   const iconEl = document.getElementById("music-icon");
   const labelEl = document.getElementById("music-label");
   const unlockBanner = document.getElementById("audio-unlock-banner");
   if (!audio || !toggleBtn) return;
 
-  audio.volume = 0.45;
+  // Load saved preferences (volume, loop mode, last built-in track id)
+  let savedPrefs = { volume: 45, loopSingle: false, trackId: MUSIC_PLAYLIST[0].id };
+  try {
+    const raw = localStorage.getItem(MUSIC_STORAGE_KEY);
+    if (raw) savedPrefs = { ...savedPrefs, ...JSON.parse(raw) };
+  } catch (e) {}
+
+  let playlist = MUSIC_PLAYLIST.map((t) => ({ ...t }));
+  let currentIndex = Math.max(0, playlist.findIndex((t) => t.id === savedPrefs.trackId));
+  let parsedVol = Number(savedPrefs.volume);
+  let volume = Number.isFinite(parsedVol) ? Math.min(100, Math.max(0, parsedVol)) : 45;
+  let loopSingle = Boolean(savedPrefs.loopSingle);
+  let isPlaying = false;
   let userPaused = false;
   let startedOnce = false;
 
+  // Web Audio API state for built-in relaxing ambient presets
+  let audioCtx = null;
+  let ambientMasterGain = null;
+  let ambientNodes = [];
+
+  audio.volume = volume / 100;
+  audio.loop = loopSingle;
+  if (volumeSlider) volumeSlider.value = String(volume);
+  if (volumeValEl) volumeValEl.textContent = `${volume}%`;
+  if (loopSingleCheckbox) loopSingleCheckbox.checked = loopSingle;
+
   const UNLOCK_EVENTS = ["click", "pointerdown", "pointerup", "keydown", "touchend"];
 
-  function updateButtonUI(isPlaying, awaitingGesture = false) {
-    if (isPlaying) {
+  function saveMusicPrefs() {
+    try {
+      const currentTrack = playlist[currentIndex];
+      localStorage.setItem(
+        MUSIC_STORAGE_KEY,
+        JSON.stringify({
+          volume,
+          loopSingle,
+          trackId: currentTrack && !currentTrack.isCustom ? currentTrack.id : playlist[0].id
+        })
+      );
+    } catch (e) {}
+  }
+
+  function stopAmbientEngine() {
+    ambientNodes.forEach((node) => {
+      try {
+        if (typeof node.stop === "function") node.stop();
+        node.disconnect();
+      } catch (e) {}
+    });
+    ambientNodes = [];
+    if (ambientMasterGain) {
+      try {
+        ambientMasterGain.disconnect();
+      } catch (e) {}
+      ambientMasterGain = null;
+    }
+  }
+
+  function startAmbientEngine(preset) {
+    stopAmbientEngine();
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      throw new Error("Web Audio API tidak didukung di browser ini.");
+    }
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const master = audioCtx.createGain();
+    master.gain.value = (volume / 100) * 0.25;
+    master.connect(audioCtx.destination);
+    ambientMasterGain = master;
+
+    if (preset === "soft-rain") {
+      // Filtered pink-ish noise + soft warm sine pad
+      const bufferSize = audioCtx.sampleRate * 3;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 950;
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.55;
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(master);
+      noise.start();
+      ambientNodes.push(noise, filter, noiseGain);
+
+      // Gentle underlying chord (C2 + G2)
+      [130.81, 196.0].forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start();
+        ambientNodes.push(osc, gain);
+      });
+    } else {
+      // Warm Ambient Pad: Cmaj9 gentle detuned sine chord
+      const freqs = [130.81, 196.0, 246.94, 293.66, 329.63];
+      freqs.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.value = freq;
+        osc.detune.value = (idx - 2) * 3;
+        filter.type = "lowpass";
+        filter.frequency.value = 600;
+        gain.gain.value = 0.14 / freqs.length;
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        osc.start();
+        ambientNodes.push(osc, filter, gain);
+      });
+    }
+  }
+
+  function updatePlayerUI(playing, awaitingGesture = false) {
+    isPlaying = playing;
+    const track = playlist[currentIndex] || playlist[0];
+    const shortTitle = track ? track.title.split(" (")[0] : "Musik";
+
+    if (nowPlayingEl && track) nowPlayingEl.textContent = track.title;
+    if (nowArtistEl && track) nowArtistEl.textContent = track.artist;
+
+    if (playing) {
       iconEl.textContent = "🔊";
-      labelEl.textContent = "Musik: Aktif";
+      labelEl.textContent = `Putar: ${shortTitle.slice(0, 16)}${shortTitle.length > 16 ? "…" : ""}`;
       toggleBtn.classList.add("playing");
       if (unlockBanner) unlockBanner.classList.add("hidden");
     } else if (awaitingGesture) {
@@ -1040,6 +1278,68 @@ function initBackgroundMusic() {
       toggleBtn.classList.remove("playing");
       if (unlockBanner) unlockBanner.classList.add("hidden");
     }
+
+    renderTrackList();
+  }
+
+  function renderTrackList() {
+    if (!trackListEl) return;
+    trackListEl.innerHTML = playlist
+      .map((t, idx) => {
+        const isCurrent = idx === currentIndex;
+        const statusIndicator = isCurrent ? (isPlaying ? "🔊" : "⏸") : "🎵";
+        return `
+          <div class="music-track-item ${isCurrent ? "active-track" : ""}" data-track-idx="${idx}">
+            <div class="music-track-info">
+              <div class="music-track-title">${statusIndicator} ${escapeHtml(t.title)}</div>
+              <div class="music-track-meta">${escapeHtml(t.artist)}</div>
+            </div>
+            <div class="music-track-actions">
+              ${
+                t.isCustom
+                  ? `<button type="button" class="music-track-remove" data-remove-idx="${idx}" title="Hapus lagu dari daftar" aria-label="Hapus ${escapeHtml(t.title)}">✕</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    trackListEl.querySelectorAll(".music-track-item").forEach((item) => {
+      item.addEventListener("click", (e) => {
+        if (e.target.closest("[data-remove-idx]")) return;
+        const idx = Number(item.dataset.trackIdx);
+        selectTrack(idx, true);
+      });
+    });
+
+    trackListEl.querySelectorAll("[data-remove-idx]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.removeIdx);
+        removeCustomTrack(idx);
+      });
+    });
+  }
+
+  function removeCustomTrack(idx) {
+    const target = playlist[idx];
+    if (!target || !target.isCustom) return;
+    if (target.src && target.src.startsWith("blob:")) {
+      URL.revokeObjectURL(target.src);
+    }
+    const wasCurrent = idx === currentIndex;
+    playlist.splice(idx, 1);
+    if (currentIndex >= playlist.length) currentIndex = 0;
+    else if (idx < currentIndex) currentIndex -= 1;
+
+    if (wasCurrent) {
+      selectTrack(currentIndex, isPlaying);
+    } else {
+      renderTrackList();
+    }
+    showToast(`Lagu "${target.title}" dihapus dari daftar.`);
   }
 
   function removeUnlockListeners() {
@@ -1050,21 +1350,63 @@ function initBackgroundMusic() {
 
   async function tryPlay(fromUserGesture = false) {
     if (userPaused && !fromUserGesture) return;
+    const track = playlist[currentIndex] || playlist[0];
+    if (!track) return;
+
     try {
-      audio.muted = false;
-      await audio.play();
+      if (track.type === "ambient") {
+        audio.pause();
+        startAmbientEngine(track.preset);
+      } else {
+        stopAmbientEngine();
+        if (audio.getAttribute("src") !== track.src && audio.src !== track.src) {
+          audio.src = track.src;
+        }
+        audio.loop = loopSingle;
+        audio.muted = false;
+        audio.volume = volume / 100;
+        await audio.play();
+      }
       startedOnce = true;
-      updateButtonUI(true);
+      updatePlayerUI(true);
       removeUnlockListeners();
     } catch (err) {
-      // Browser autoplay policy blocked unmuted playback until first user gesture
-      updateButtonUI(false, !startedOnce);
+      updatePlayerUI(false, !startedOnce);
     }
   }
 
+  function pauseAll() {
+    audio.pause();
+    stopAmbientEngine();
+    updatePlayerUI(false, false);
+  }
+
+  function selectTrack(idx, autoPlay = true) {
+    if (playlist.length === 0) return;
+    currentIndex = ((idx % playlist.length) + playlist.length) % playlist.length;
+    const track = playlist[currentIndex];
+    saveMusicPrefs();
+
+    stopAmbientEngine();
+    audio.pause();
+    if (track.type === "file") {
+      audio.src = track.src;
+      audio.currentTime = 0;
+    }
+
+    if (autoPlay) {
+      userPaused = false;
+      tryPlay(true);
+    } else {
+      updatePlayerUI(false, false);
+    }
+  }
+
+  const playerWrap = document.getElementById("music-player-wrap");
+
   function unlockAudio(e) {
-    if (e && e.target && toggleBtn.contains(e.target)) return;
-    if (!userPaused && audio.paused) {
+    if (e && e.target && playerWrap && playerWrap.contains(e.target)) return;
+    if (!userPaused && !isPlaying) {
       tryPlay(true);
     }
   }
@@ -1082,32 +1424,167 @@ function initBackgroundMusic() {
 
   audio.addEventListener("play", () => {
     startedOnce = true;
-    updateButtonUI(true);
+    updatePlayerUI(true);
   });
+
   audio.addEventListener("pause", () => {
-    updateButtonUI(false, false);
+    const track = playlist[currentIndex];
+    if (track && track.type === "file") {
+      updatePlayerUI(false, false);
+    }
+  });
+
+  audio.addEventListener("ended", () => {
+    if (!loopSingle && playlist.length > 1) {
+      selectTrack(currentIndex + 1, true);
+    }
   });
 
   toggleBtn.addEventListener("click", () => {
-    if (audio.paused) {
+    if (!isPlaying) {
       userPaused = false;
       tryPlay(true);
     } else {
       userPaused = true;
-      audio.pause();
+      pauseAll();
       removeUnlockListeners();
-      updateButtonUI(false, false);
     }
   });
 
-  tryPlay(false);
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      selectTrack(currentIndex - 1, true);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      selectTrack(currentIndex + 1, true);
+    });
+  }
+
+  if (drawerBtn && popover) {
+    drawerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = popover.classList.contains("hidden");
+      popover.classList.toggle("hidden", !willOpen);
+      drawerBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    if (popoverCloseBtn) {
+      popoverCloseBtn.addEventListener("click", () => {
+        popover.classList.add("hidden");
+        drawerBtn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!popover.classList.contains("hidden") && !popover.contains(e.target) && !drawerBtn.contains(e.target)) {
+        popover.classList.add("hidden");
+        drawerBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  if (volumeSlider) {
+    volumeSlider.addEventListener("input", () => {
+      volume = Number(volumeSlider.value);
+      audio.volume = volume / 100;
+      if (ambientMasterGain) {
+        ambientMasterGain.gain.value = (volume / 100) * 0.25;
+      }
+      if (volumeValEl) volumeValEl.textContent = `${volume}%`;
+      saveMusicPrefs();
+    });
+  }
+
+  if (loopSingleCheckbox) {
+    loopSingleCheckbox.addEventListener("change", () => {
+      loopSingle = loopSingleCheckbox.checked;
+      audio.loop = loopSingle;
+      saveMusicPrefs();
+    });
+  }
+
+  if (uploadInput) {
+    uploadInput.addEventListener("change", () => {
+      const files = Array.from(uploadInput.files || []);
+      if (files.length === 0) return;
+
+      const firstNewIdx = playlist.length;
+      files.forEach((file, idx) => {
+        const objectUrl = URL.createObjectURL(file);
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        playlist.push({
+          id: `custom-${Date.now()}-${idx}`,
+          title: cleanName,
+          artist: "Lagu Unggahan Pengguna",
+          type: "file",
+          src: objectUrl,
+          isCustom: true
+        });
+      });
+
+      uploadInput.value = "";
+      selectTrack(firstNewIdx, true);
+      showToast(`${files.length} lagu ditambahkan ke daftar putar.`, "success");
+    });
+  }
+
+  // Initial UI render + autoplay attempt
+  updatePlayerUI(false, false);
+  const initialTrack = playlist[currentIndex] || playlist[0];
+  if (initialTrack && initialTrack.type === "file") {
+    audio.src = initialTrack.src;
+    tryPlay(false);
+  } else {
+    audio.pause();
+    // Web Audio API synth cannot autoplay unmuted before gesture; show prompt or wait for click
+    updatePlayerUI(false, true);
+  }
+}
+
+// ============================================================================
+// VITAL 4: INTERAKSI MANUAL BOOK PELAPOR (FAQ, CETAK PDF, NAVIGASI CEPAT)
+// ============================================================================
+function initManualBook() {
+  const openFromFormBtn = document.getElementById("open-manual-from-form-btn");
+  if (openFromFormBtn) {
+    openFromFormBtn.addEventListener("click", () => navigateTo("manual-book"));
+  }
+
+  const gotoCreateBtn = document.getElementById("manual-goto-create-btn");
+  if (gotoCreateBtn) {
+    gotoCreateBtn.addEventListener("click", () => navigateTo("create-ticket"));
+  }
+
+  const printBtn = document.getElementById("manual-print-btn");
+  if (printBtn) {
+    printBtn.addEventListener("click", () => window.print());
+  }
+
+  document.querySelectorAll(".faq-question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      const answer = item ? item.querySelector(".faq-answer") : null;
+      const chevron = btn.querySelector(".faq-chevron");
+      if (!answer) return;
+
+      const isHidden = answer.classList.contains("hidden");
+      answer.classList.toggle("hidden", !isHidden);
+      btn.setAttribute("aria-expanded", String(isHidden));
+      if (chevron) chevron.textContent = isHidden ? "−" : "+";
+    });
+  });
 }
 
 // Init Events
 function initApp() {
   loadState();
+  initThemeManager();
   initCreateTicketForm();
   initBackgroundMusic();
+  initManualBook();
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => navigateTo(btn.dataset.page));

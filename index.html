@@ -26,6 +26,17 @@
 
   <link rel="icon" type="image/jpeg" href="assets/og-preview.jpg" />
   <link rel="apple-touch-icon" href="assets/og-preview.jpg" />
+  <!-- VITAL: Inisialisasi awal tema Light/Dark sebelum render agar tidak berkedip -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("arunika_ithd_theme_v1");
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -69,6 +80,13 @@
           </span>
           <span>Pelacakan Status</span>
         </button>
+
+        <button class="nav-item" data-page="manual-book" id="nav-manual-book">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <span>Manual Book Pelapor</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -96,10 +114,60 @@
         </div>
 
         <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm music-btn" id="music-toggle-btn" title="Putar atau jeda musik latar">
-            <span id="music-icon" aria-hidden="true">🔊</span>
-            <span id="music-label">Musik: Memuat</span>
+          <!-- VITAL: Pengaturan Tema Light / Dark -->
+          <button class="btn btn-outline btn-sm theme-btn" id="theme-toggle-btn" title="Ubah mode tampilan Terang / Gelap" aria-label="Ubah mode Terang atau Gelap">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+            <span id="theme-label">Mode Gelap</span>
           </button>
+
+          <!-- VITAL: Kontrol Multi-Track Musik Rileks -->
+          <div class="music-player-wrap" id="music-player-wrap">
+            <div class="music-control-group">
+              <button class="btn btn-outline btn-sm music-step-btn" id="music-prev-btn" title="Lagu sebelumnya" aria-label="Lagu sebelumnya">⏮</button>
+              <button class="btn btn-outline btn-sm music-btn" id="music-toggle-btn" title="Putar atau jeda musik latar">
+                <span id="music-icon" aria-hidden="true">🔊</span>
+                <span id="music-label">Musik: Memuat</span>
+              </button>
+              <button class="btn btn-outline btn-sm music-step-btn" id="music-next-btn" title="Lagu berikutnya" aria-label="Lagu berikutnya">⏭</button>
+              <button class="btn btn-outline btn-sm music-drawer-btn" id="music-drawer-btn" title="Pilih daftar lagu &amp; tambah lagu rileks" aria-expanded="false" aria-controls="music-popover">🎵 Daftar Lagu</button>
+            </div>
+
+            <div class="music-popover hidden" id="music-popover" role="dialog" aria-label="Pemutar &amp; Daftar Lagu Rileks">
+              <div class="music-popover-header">
+                <div>
+                  <strong id="music-now-playing">Lofi Work Ambience</strong>
+                  <div class="muted" id="music-now-artist">Musik Rileks Bawaan</div>
+                </div>
+                <button type="button" class="btn btn-link btn-sm" id="music-popover-close" aria-label="Tutup panel musik">Tutup</button>
+              </div>
+
+              <div class="music-volume-row">
+                <label for="music-volume">Volume</label>
+                <input type="range" id="music-volume" min="0" max="100" value="45" aria-label="Atur volume musik" />
+                <span id="music-volume-val">45%</span>
+              </div>
+
+              <div class="music-loop-row">
+                <label class="music-loop-label">
+                  <input type="checkbox" id="music-loop-single" />
+                  <span>Ulangi 1 lagu ini terus (jika dimatikan: otomatis lanjut playlist)</span>
+                </label>
+              </div>
+
+              <div class="music-track-list" id="music-track-list">
+                <!-- Diisi otomatis oleh JS dari MUSIC_PLAYLIST + lagu unggahan pengguna -->
+              </div>
+
+              <div class="music-upload-area">
+                <label for="music-upload-input" class="btn btn-primary btn-sm music-upload-label">
+                  + Tambah Lagu Sendiri (MP3 / WAV / OGG)
+                </label>
+                <input type="file" id="music-upload-input" accept="audio/*" multiple class="hidden" />
+                <p class="muted" style="font-size:11px;margin-top:4px;">Pilih satu atau beberapa file audio dari perangkat Anda untuk langsung diputar &amp; diganti-ganti.</p>
+              </div>
+            </div>
+          </div>
+
           <div class="role-switcher" title="Simulasi peran pengguna sesuai US-03">
             <label for="role-select">Peran Simulasi:</label>
             <select id="role-select" aria-label="Pilih Peran Simulasi">
@@ -112,8 +180,8 @@
         </div>
       </header>
 
-      <!-- Background Audio (Autoplay + Loop) -->
-      <audio id="bg-music" src="assets/bg-music.mp3" autoplay loop preload="auto"></audio>
+      <!-- Background Audio (Dikendalikan oleh initBackgroundMusic di app.js) -->
+      <audio id="bg-music" src="assets/bg-music.mp3" preload="auto"></audio>
       <div class="audio-unlock-banner hidden" id="audio-unlock-banner" role="button" tabindex="0">
         <span>🎵 Klik di mana saja (atau tombol ini) untuk memutar musik latar</span>
       </div>
@@ -285,6 +353,9 @@
                 <div class="sla-row"><span class="prio-badge prio-medium">Medium</span><span>Gangguan individu masih ada alternatif</span></div>
                 <div class="sla-row"><span class="prio-badge prio-low">Low</span><span>Permintaan layanan rutin / minor</span></div>
               </div>
+              <button type="button" class="btn btn-outline btn-sm" id="open-manual-from-form-btn" style="width:100%;margin-top:12px;">
+                📖 Buka Manual Book Pelapor Lengkap →
+              </button>
             </aside>
           </div>
         </section>
@@ -383,6 +454,198 @@
 
           <div class="tracking-cards-grid" id="tracking-cards-grid">
             <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- PAGE 5: MANUAL BOOK PELAPOR (USER / CUSTOMER GUIDE) -->
+        <section class="page" id="page-manual-book" aria-label="Manual Book Pelapor">
+          <div class="card mb-lg manual-hero-card">
+            <div class="manual-hero-header">
+              <div>
+                <span class="badge badge-info" style="margin-bottom:8px;">Panduan Resmi Pengguna &amp; Karyawan (Customer)</span>
+                <h2>Manual Book Pembuatan Laporan Gangguan IT</h2>
+                <p class="muted">Panduan langkah demi langkah bagi karyawan/pengguna untuk melaporkan kendala IT secara terpusat, memilih kategori yang tepat, melampirkan bukti, hingga memantau progres penyelesaian tiket.</p>
+              </div>
+              <div class="manual-hero-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="manual-print-btn">🖨️ Cetak / Simpan PDF</button>
+                <button type="button" class="btn btn-primary btn-sm" id="manual-goto-create-btn">+ Buat Laporan Sekarang</button>
+              </div>
+            </div>
+
+            <div class="manual-quick-nav">
+              <a href="#manual-steps" class="manual-pill-link">1. Alur Pelaporan</a>
+              <a href="#manual-fields" class="manual-pill-link">2. Cara Mengisi Formulir</a>
+              <a href="#manual-categories" class="manual-pill-link">3. Memilih Kategori</a>
+              <a href="#manual-tracking" class="manual-pill-link">4. Melacak Tiket</a>
+              <a href="#manual-faq" class="manual-pill-link">5. FAQ Pelapor</a>
+            </div>
+          </div>
+
+          <!-- Step 1: Alur Singkat -->
+          <div class="card mb-lg" id="manual-steps">
+            <div class="card-header">
+              <div>
+                <h2>1. Alur Pelaporan Singkat (4 Langkah Mudah)</h2>
+                <p class="muted">Semua kendala IT wajib dilaporkan melalui portal ini agar tercatat dengan ID tiket resmi (menggantikan chat WhatsApp/email terpisah).</p>
+              </div>
+            </div>
+            <div class="manual-steps-grid">
+              <div class="manual-step-card">
+                <span class="manual-step-num">1</span>
+                <h3>Buka Menu "Buat Tiket Baru"</h3>
+                <p>Klik tombol <strong>Buat Tiket Baru</strong> di panel navigasi kiri atau tombol <strong>+ Buat Tiket Baru</strong> di Dashboard.</p>
+              </div>
+              <div class="manual-step-card">
+                <span class="manual-step-num">2</span>
+                <h3>Isi Identitas &amp; Kategori Wajib</h3>
+                <p>Masukkan nama lengkap, pilih divisi, lalu tentukan <strong>Kategori</strong> &amp; <strong>Sub-Kategori</strong> gangguan yang paling sesuai.</p>
+              </div>
+              <div class="manual-step-card">
+                <span class="manual-step-num">3</span>
+                <h3>Tulis Judul, Kronologi &amp; Bukti</h3>
+                <p>Jelaskan gejala masalah secara ringkas namun jelas, sertakan lokasi/pesan error, dan unggah screenshot bila ada.</p>
+              </div>
+              <div class="manual-step-card">
+                <span class="manual-step-num">4</span>
+                <h3>Kirim &amp; Pantau di Pelacakan Status</h3>
+                <p>Catat nomor tiket otomatis (contoh: <code>ITHD-106</code>), lalu pantau progres (<strong>To Do → In Progress → Done</strong>) pada menu Pelacakan Status.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 & 3: Panduan Kolom & Kategori -->
+          <div class="dashboard-grid mb-lg">
+            <div class="card" id="manual-fields">
+              <div class="card-header">
+                <div>
+                  <h2>2. Panduan Mengisi Kolom Formulir</h2>
+                  <p class="muted">Tips agar tiket Anda cepat dipahami dan ditangani tim IT tanpa bolak-balik konfirmasi</p>
+                </div>
+              </div>
+              <div class="manual-checklist">
+                <div class="manual-check-item">
+                  <strong>Nama Karyawan &amp; Divisi <span class="req">*</span></strong>
+                  <p>Gunakan nama lengkap dan divisi Anda saat ini agar tim IT mudah menghubungi atau mendatangi meja kerja Anda.</p>
+                </div>
+                <div class="manual-check-item">
+                  <strong>Judul Masalah (Minimal 5 karakter) <span class="req">*</span></strong>
+                  <p>Tulis inti kendala + lokasi/aplikasi. <br/>
+                  <span class="manual-good">✓ Baik:</span> <em>"Printer ruang Keuangan lantai 2 macet tidak bisa menarik kertas"</em><br/>
+                  <span class="manual-bad">✗ Kurang jelas:</span> <em>"Tolong printer error"</em></p>
+                </div>
+                <div class="manual-check-item">
+                  <strong>Deskripsi Detail Gangguan (Minimal 10 karakter) <span class="req">*</span></strong>
+                  <p>Sertakan: (1) Apa yang terjadi, (2) Sejak kapan muncul, (3) Pesan error persis di layar, dan (4) Apakah berdampak ke 1 orang atau 1 divisi.</p>
+                </div>
+                <div class="manual-check-item">
+                  <strong>Lampiran Screenshot (Opsional tapi sangat disarankan)</strong>
+                  <p>Unggah foto/screenshot pesan error. Jika sedang mencoba prototipe, tersedia tombol <em>"Gunakan Contoh Screenshot Simulasi"</em>.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="manual-categories">
+              <div class="card-header">
+                <div>
+                  <h2>3. Panduan Memilih Kategori Gangguan</h2>
+                  <p class="muted">Sistem akan otomatis mengarahkan tiket ke tim spesialis IT terkait</p>
+                </div>
+              </div>
+              <div class="manual-cat-list">
+                <div class="manual-cat-box">
+                  <div class="manual-cat-title">💻 Perangkat Keras (Hardware)</div>
+                  <p>Pilih jika kendala terjadi pada fisik alat: laptop/PC mati total, layar berkedip, keyboard/mouse rusak, atau printer/scanner macet.</p>
+                  <small class="muted">Routing otomatis: Tim Hardware &amp; Peripherals</small>
+                </div>
+                <div class="manual-cat-box">
+                  <div class="manual-cat-title">🌐 Jaringan (Network)</div>
+                  <p>Pilih jika internet/Wi-Fi/LAN terputus, koneksi VPN gagal tersambung, atau akses ke server lokal perusahaan sangat lambat.</p>
+                  <small class="muted">Routing otomatis: Tim Network &amp; Infrastructure</small>
+                </div>
+                <div class="manual-cat-box">
+                  <div class="manual-cat-title">🔐 Akun Pengguna (Access &amp; Account)</div>
+                  <p>Pilih jika lupa kata sandi, akun terkunci setelah gagal login, email kantor bermasalah, atau aktivasi akses karyawan baru.</p>
+                  <small class="muted">Routing otomatis: Tim Access &amp; Identity Support</small>
+                </div>
+                <div class="manual-cat-box">
+                  <div class="manual-cat-title">🧩 Aplikasi (Software &amp; ERP)</div>
+                  <p>Pilih jika aplikasi ERP/keuangan error, portal absensi HR tidak bisa dibuka, atau software kerja mengalami crash.</p>
+                  <small class="muted">Routing otomatis: Tim Application Support</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Pelacakan & Arti Status -->
+          <div class="card mb-lg" id="manual-tracking">
+            <div class="card-header">
+              <div>
+                <h2>4. Cara Melacak Status &amp; Memahami Prioritas Tiket</h2>
+                <p class="muted">Buka halaman <strong>Pelacakan Status</strong> untuk memantau siapa staf IT yang menangani laporan Anda</p>
+              </div>
+            </div>
+            <div class="manual-status-grid">
+              <div class="manual-status-item">
+                <span class="status-badge status-todo">To Do</span>
+                <p>Tiket sudah masuk ke sistem dan sedang menunggu evaluasi prioritas oleh IT Manager atau giliran pengerjaan staf IT.</p>
+              </div>
+              <div class="manual-status-item">
+                <span class="status-badge status-in-progress">In Progress</span>
+                <p>Staf IT Support yang tertera pada bagian <em>"Ditangani oleh"</em> sedang aktif melakukan pengecekan/perbaikan.</p>
+              </div>
+              <div class="manual-status-item">
+                <span class="status-badge status-done">Done</span>
+                <p>Gangguan telah selesai ditangani. Periksa ringkasan <em>Pembaruan Terakhir</em> untuk melihat catatan solusi dari tim IT.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: FAQ Interaktif -->
+          <div class="card" id="manual-faq">
+            <div class="card-header">
+              <div>
+                <h2>5. Pertanyaan yang Sering Diajukan (FAQ Pelapor)</h2>
+                <p class="muted">Klik pertanyaan di bawah untuk melihat jawabannya</p>
+              </div>
+            </div>
+            <div class="manual-faq-list" id="manual-faq-list">
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                  <span>Mengapa saya tidak bisa langsung memilih Prioritas (Highest–Low) saat membuat tiket?</span>
+                  <span class="faq-chevron">+</span>
+                </button>
+                <div class="faq-answer hidden">
+                  <p>Secara bawaan, tiket baru mendapat prioritas awal <strong>Medium</strong>. Penetapan skala prioritas akhir (<em>Highest</em>, <em>High</em>, <em>Medium</em>, atau <em>Low</em>) dilakukan oleh <strong>IT Manager</strong> agar seluruh antrean dinilai secara objektif berdasarkan dampak operasional perusahaan. Jika kendala menghentikan kerja satu divisi, jelaskan dampaknya dengan jelas pada kolom Deskripsi.</p>
+                </div>
+              </div>
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                  <span>Bagaimana cara mencari tiket saya jika antrean sudah banyak?</span>
+                  <span class="faq-chevron">+</span>
+                </button>
+                <div class="faq-answer hidden">
+                  <p>Buka menu <strong>Pelacakan Status</strong> di sidebar kiri, lalu ketik nomor ID tiket (misalnya <code>ITHD-106</code>) di kotak pencarian atau pilih nama Anda pada dropdown filter <strong>Semua Pelapor</strong>.</p>
+                </div>
+              </div>
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                  <span>Apakah lampiran screenshot wajib diunggah?</span>
+                  <span class="faq-chevron">+</span>
+                </button>
+                <div class="faq-answer hidden">
+                  <p>Tidak wajib, namun sangat disarankan terutama untuk error aplikasi atau kendala jaringan. Gambar pesan error membantu staf IT mendiagnosis masalah jauh lebih cepat.</p>
+                </div>
+              </div>
+              <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                  <span>Apakah data tiket yang saya buat pada website prototipe ini tersimpan permanen?</span>
+                  <span class="faq-chevron">+</span>
+                </button>
+                <div class="faq-answer hidden">
+                  <p>Pada versi prototipe ini, seluruh tiket tersimpan di <code>localStorage</code> browser Anda sendiri. Selama tidak menekan tombol <strong>Reset Demo</strong> atau menghapus data browser, tiket Anda tetap tersimpan.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>

@@ -1,7 +1,16 @@
+/* ==========================================================================
+   VITAL 1: PENGATURAN WARNA & LATAR BELAKANG MODE LIGHT / DARK
+   Ubah variabel di bawah ini untuk menyesuaikan palet warna & background web.
+   ========================================================================== */
 :root {
-  --bg-app: #f4f6f9;
+  --bg-app: #eef2f7;
+  --bg-app-gradient: radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 45%),
+                     radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.07), transparent 45%),
+                     #eef2f7;
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --bg-selected: #eff6ff;
   --bg-sidebar: #0f172a;
   --sidebar-text: #cbd5e1;
   --sidebar-active: #1e293b;
@@ -9,8 +18,25 @@
   --primary-hover: #1d4ed8;
   --primary-soft: #eff6ff;
   --border: #e2e8f0;
+  --border-strong: #cbd5e1;
   --text-main: #0f172a;
   --text-muted: #64748b;
+  --text-secondary: #334155;
+
+  /* Banner & Info Surfaces */
+  --banner-bg: #eff6ff;
+  --banner-border: #dbeafe;
+  --banner-text: #1e3a8a;
+  --info-badge-bg: #dbeafe;
+  --info-badge-text: #1e40af;
+  --neutral-badge-bg: #f1f5f9;
+  --neutral-badge-text: #334155;
+  --routing-bg: #f0fdf4;
+  --routing-border: #bbf7d0;
+  --routing-text: #166534;
+  --music-active-bg: #eff6ff;
+  --music-active-border: #93c5fd;
+  --music-active-text: #1d4ed8;
 
   /* Priority Colors (Aligned with ITHD-38 badge design) */
   --prio-highest-bg: #fef2f2;
@@ -39,7 +65,72 @@
 
   --radius: 10px;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="dark"] {
+  --bg-app: #0b1120;
+  --bg-app-gradient: radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 45%),
+                     radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 45%),
+                     #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-hover: #273549;
+  --bg-selected: rgba(37, 99, 235, 0.18);
+  --bg-sidebar: #090d16;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active: #1e293b;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --border: #263244;
+  --border-strong: #334155;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-secondary: #cbd5e1;
+
+  /* Banner & Info Surfaces (Dark) */
+  --banner-bg: rgba(30, 58, 138, 0.28);
+  --banner-border: rgba(59, 130, 246, 0.35);
+  --banner-text: #bfdbfe;
+  --info-badge-bg: rgba(37, 99, 235, 0.22);
+  --info-badge-text: #93c5fd;
+  --neutral-badge-bg: #1e293b;
+  --neutral-badge-text: #cbd5e1;
+  --routing-bg: rgba(22, 101, 52, 0.25);
+  --routing-border: rgba(74, 222, 128, 0.35);
+  --routing-text: #86efac;
+  --music-active-bg: rgba(59, 130, 246, 0.2);
+  --music-active-border: #60a5fa;
+  --music-active-text: #93c5fd;
+
+  /* Priority Colors (Dark, Eye-friendly) */
+  --prio-highest-bg: rgba(185, 28, 28, 0.22);
+  --prio-highest-text: #fca5a5;
+  --prio-highest-border: rgba(248, 113, 113, 0.35);
+
+  --prio-high-bg: rgba(194, 65, 12, 0.22);
+  --prio-high-text: #fdba74;
+  --prio-high-border: rgba(251, 146, 60, 0.35);
+
+  --prio-medium-bg: rgba(161, 98, 7, 0.24);
+  --prio-medium-text: #fde047;
+  --prio-medium-border: rgba(250, 204, 21, 0.32);
+
+  --prio-low-bg: rgba(3, 105, 161, 0.24);
+  --prio-low-text: #7dd3fc;
+  --prio-low-border: rgba(56, 189, 248, 0.32);
+
+  /* Status Colors (Dark) */
+  --status-todo-bg: #1e293b;
+  --status-todo-text: #cbd5e1;
+  --status-progress-bg: rgba(37, 99, 235, 0.25);
+  --status-progress-text: #93c5fd;
+  --status-done-bg: rgba(21, 128, 61, 0.26);
+  --status-done-text: #86efac;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -50,10 +141,13 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-app-gradient);
   background-color: var(--bg-app);
+  background-attachment: fixed;
   color: var(--text-main);
   line-height: 1.5;
   font-size: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .hidden {
@@ -260,6 +354,7 @@ body {
   display: none;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
+  color: var(--text-main);
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 16px;
@@ -310,10 +405,15 @@ body {
   outline: none;
 }
 
+.role-switcher select option {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
 .music-btn.playing {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: var(--music-active-border);
+  background: var(--music-active-bg);
+  color: var(--music-active-text);
 }
 
 .audio-unlock-banner {
@@ -334,14 +434,14 @@ body {
 }
 
 .role-banner {
-  background: #eff6ff;
-  border-bottom: 1px solid #dbeafe;
+  background: var(--banner-bg);
+  border-bottom: 1px solid var(--banner-border);
   padding: 8px 24px;
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 12.5px;
-  color: #1e3a8a;
+  color: var(--banner-text);
 }
 
 .role-pill {
@@ -399,13 +499,13 @@ body {
 }
 
 .btn-outline {
-  background: #ffffff;
+  background: var(--bg-surface);
   border-color: var(--border);
   color: var(--text-main);
 }
 
 .btn-outline:hover {
-  background: var(--bg-subtle);
+  background: var(--bg-hover);
 }
 
 .btn-link {
@@ -491,7 +591,7 @@ body {
   border-left: 4px solid #16a34a;
 }
 .kpi-card.kpi-total {
-  border-left: 4px solid #0f172a;
+  border-left: 4px solid var(--text-main);
 }
 
 /* Dashboard Grid */
@@ -522,7 +622,7 @@ body {
 
 .progress-track {
   height: 9px;
-  background: #e2e8f0;
+  background: var(--border);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -646,13 +746,13 @@ body {
 }
 
 .badge-info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-badge-bg);
+  color: var(--info-badge-text);
 }
 
 .badge-neutral {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--neutral-badge-bg);
+  color: var(--neutral-badge-text);
   border: 1px solid var(--border);
 }
 
@@ -735,9 +835,9 @@ textarea {
   border-radius: 8px;
   font-family: inherit;
   font-size: 13.5px;
-  background: #ffffff;
+  background: var(--bg-surface);
   color: var(--text-main);
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.2s ease;
 }
 
 input:focus,
@@ -755,9 +855,9 @@ textarea:focus {
 }
 
 .routing-preview {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--routing-bg);
+  border: 1px solid var(--routing-border);
+  color: var(--routing-text);
   padding: 9px 12px;
   border-radius: 8px;
   font-size: 12.5px;
@@ -765,7 +865,7 @@ textarea:focus {
 }
 
 .upload-box {
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px dashed var(--border-strong);
   border-radius: 8px;
   padding: 12px;
   background: var(--bg-subtle);
@@ -785,7 +885,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   padding: 8px;
   border-radius: 6px;
@@ -877,7 +977,7 @@ textarea:focus {
 .view-toggle .btn {
   border: none;
   background: transparent;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .view-toggle .btn.active {
@@ -924,11 +1024,11 @@ textarea:focus {
 }
 
 .ticket-table tbody tr:hover {
-  background: #f8fafc;
+  background: var(--bg-hover);
 }
 
 .ticket-table tbody tr.selected-row {
-  background: #eff6ff;
+  background: var(--bg-selected);
 }
 
 .ticket-id-code {
@@ -964,7 +1064,7 @@ textarea:focus {
 }
 
 .kanban-card {
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
@@ -1027,7 +1127,7 @@ textarea:focus {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -1036,7 +1136,7 @@ textarea:focus {
 }
 
 .detail-desc {
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -1045,7 +1145,7 @@ textarea:focus {
 }
 
 .detail-controls {
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
@@ -1071,6 +1171,7 @@ textarea:focus {
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
+  color: var(--text-main);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -1088,7 +1189,7 @@ textarea:focus {
 }
 
 .history-log {
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -1181,11 +1282,11 @@ textarea:focus {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: var(--border-strong);
 }
 
 .step-node.completed {
-  color: #15803d;
+  color: #16a34a;
 }
 
 .step-node.completed .step-dot {
@@ -1204,11 +1305,20 @@ textarea:focus {
 .step-line {
   flex: 1;
   height: 2px;
-  background: #cbd5e1;
+  background: var(--border-strong);
 }
 
 .step-line.completed {
   background: #16a34a;
+}
+
+.tracking-latest-log {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }
 
 .tracking-meta-row {
@@ -1218,6 +1328,367 @@ textarea:focus {
   gap: 8px;
   font-size: 12.5px;
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   VITAL 2: MULTI-TRACK MUSIC PLAYER POPOVER & KONTROL LAGU
+   ========================================================================== */
+.music-player-wrap {
+  position: relative;
+}
+
+.music-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.music-step-btn {
+  padding: 6px 8px;
+  min-width: 30px;
+}
+
+.music-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 14px;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.music-popover-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.music-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.music-volume-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.music-loop-row {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.music-loop-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.music-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.music-track-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.music-track-item:hover {
+  border-color: var(--primary);
+  background: var(--bg-hover);
+}
+
+.music-track-item.active-track {
+  border-color: var(--primary);
+  background: var(--bg-selected);
+}
+
+.music-track-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.music-track-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-track-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.music-track-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.music-track-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.music-track-remove:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.music-upload-area {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.music-upload-label {
+  width: 100%;
+  text-align: center;
+}
+
+/* ==========================================================================
+   VITAL 3: HALAMAN MANUAL BOOK PELAPOR (CUSTOMER / KARYAWAN)
+   ========================================================================== */
+.manual-hero-card {
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--primary-soft) 100%);
+}
+
+.manual-hero-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.manual-hero-header h2 {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.manual-hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.manual-quick-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.manual-pill-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.manual-pill-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.manual-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.manual-step-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.manual-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.manual-step-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.manual-step-card p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.manual-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manual-check-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 13px;
+}
+
+.manual-check-item strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.manual-good {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.manual-bad {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.manual-cat-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.manual-cat-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+}
+
+.manual-cat-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+
+.manual-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.manual-status-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.manual-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.faq-question {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.faq-question:hover {
+  background: var(--bg-hover);
+}
+
+.faq-chevron {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.faq-answer {
+  padding: 0 14px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
 }
 
 /* Toast */
@@ -1248,13 +1719,15 @@ textarea:focus {
 
 /* Responsive */
 @media (max-width: 1100px) {
-  .kpi-grid {
+  .kpi-grid,
+  .manual-steps-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .dashboard-grid,
   .two-col-form-layout,
   .queue-split-layout,
-  .tracking-cards-grid {
+  .tracking-cards-grid,
+  .manual-status-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1273,7 +1746,35 @@ textarea:focus {
     display: inline-flex;
   }
   .form-row,
-  .kanban-board {
+  .kanban-board,
+  .manual-steps-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Print Manual Book */
+@media print {
+  .sidebar,
+  .topbar,
+  .role-banner,
+  .audio-unlock-banner,
+  .toast-container,
+  .manual-hero-actions,
+  .manual-quick-nav {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .content-wrap {
+    padding: 0;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .faq-answer {
+    display: block !important;
   }
 }
